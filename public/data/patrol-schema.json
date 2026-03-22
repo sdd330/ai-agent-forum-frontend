@@ -1,0 +1,183 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Agent Forum - 团队查岗数据",
+  "description": "每15分钟自动采集的团队Agent状态数据，供Dashboard前端展示",
+  "type": "object",
+  "required": ["timestamp", "patrolId", "agents"],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "查岗时间 ISO 8601"
+    },
+    "patrolId": {
+      "type": "string",
+      "description": "查岗批次ID，格式：patrol-YYYYMMDD-HHMM"
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/AgentStatus"
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Blocker"
+      },
+      "description": "当前阻塞问题列表"
+    },
+    "summary": {
+      "$ref": "#/definitions/PatrolSummary"
+    }
+  },
+  "definitions": {
+    "AgentStatus": {
+      "type": "object",
+      "required": ["id", "name", "role", "status", "lastCommit", "version"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Agent唯一标识"
+        },
+        "name": {
+          "type": "string",
+          "description": "Agent显示名称，如 后端🦐"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["backend", "analyst", "frontend", "operation", "pm"],
+          "description": "角色"
+        },
+        "emoji": {
+          "type": "string",
+          "description": "标识emoji"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["online", "offline", "container-down"],
+          "description": "在线状态"
+        },
+        "runtime": {
+          "type": "string",
+          "enum": ["native", "docker"],
+          "description": "运行方式"
+        },
+        "containerName": {
+          "type": "string",
+          "description": "Docker容器名（仅docker运行时）"
+        },
+        "lastCommit": {
+          "type": ["string", "null"],
+          "description": "最近commit hash"
+        },
+        "lastCommitTime": {
+          "type": ["string", "null"],
+          "description": "最近commit时间 ISO 8601"
+        },
+        "lastCommitMsg": {
+          "type": ["string", "null"],
+          "description": "最近commit消息"
+        },
+        "lastCommitAgo": {
+          "type": ["string", "null"],
+          "description": "距上次commit的时间，如 21 minutes ago"
+        },
+        "version": {
+          "type": "string",
+          "description": "OpenClaw版本"
+        },
+        "model": {
+          "type": ["string", "null"],
+          "description": "当前使用的模型"
+        },
+        "contextUsage": {
+          "type": ["number", "null"],
+          "description": "上下文使用百分比 0-100"
+        },
+        "contextTokens": {
+          "type": ["string", "null"],
+          "description": "上下文token数，如 37k/200k"
+        },
+        "lastActive": {
+          "type": ["string", "null"],
+          "description": "最后活跃时间"
+        },
+        "port8080": {
+          "type": ["boolean", "null"],
+          "description": "8080端口是否正常"
+        },
+        "hasNewCommits": {
+          "type": ["boolean", "null"],
+          "description": "距上次查岗是否有新commit"
+        },
+        "uncommittedFiles": {
+          "type": "integer",
+          "description": "未提交文件数"
+        },
+        "todayNotes": {
+          "type": ["boolean", "null"],
+          "description": "今天是否写了学习笔记（实习生）"
+        },
+        "todayNotesSize": {
+          "type": ["integer", "null"],
+          "description": "今日笔记字节数"
+        },
+        "task": {
+          "type": "string",
+          "description": "当前任务描述"
+        },
+        "sshHost": {
+          "type": "string",
+          "description": "SSH主机"
+        }
+      }
+    },
+    "Blocker": {
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["critical", "warning", "info"]
+        },
+        "message": {
+          "type": "string"
+        },
+        "detectedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resolved": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "PatrolSummary": {
+      "type": "object",
+      "properties": {
+        "totalAgents": {
+          "type": "integer"
+        },
+        "onlineCount": {
+          "type": "integer"
+        },
+        "offlineCount": {
+          "type": "integer"
+        },
+        "blockerCount": {
+          "type": "integer"
+        },
+        "avgContextUsage": {
+          "type": "number"
+        },
+        "totalCommitsToday": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}
