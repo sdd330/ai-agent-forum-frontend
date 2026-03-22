@@ -1,0 +1,57 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Build
+        run: pnpm build
+      
+      - name: Deploy to VM
+        run: |
+          # Create tarball of dist
+          tar -czf dist.tar.gz dist/
+          
+          # SCP to VM
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > deploy_key
+          chmod 600 deploy_key
+          scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+              -i deploy_key \
+              dist.tar.gz \
+              ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/tmp/
+          
+          # Extract and deploy on VM
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+              -i deploy_key \
+              ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
+              "cd /var/www/ai-agent-forum && \
+               rm -rf dist && \
+               mkdir -p dist && \
+               tar -xzf /tmp/dist.tar.gz && \
+               rm /tmp/dist.tar.gz"
+      
+      - name: Cleanup
+        run: rm -f deploy_key dist.tar.gz
